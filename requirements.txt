@@ -1,0 +1,10 @@
+# Pin every version (==). Add libraries through a Pull Request and check
+# on Colab that everything installs together (torch version!).
+Pillow==10.2.0
+# numpy==
+# opencv-python==
+# torch==            # use the Colab version
+# ultralytics==      # Member 1
+# <model 2 libs>==   # Member 2 (e.g. torchvision / transformers / pycocotools)
+# boxmot==           # Member 3
+# trackeval          # Member 3 (install from GitHub)

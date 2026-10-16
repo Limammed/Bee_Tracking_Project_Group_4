@@ -1,0 +1,25 @@
+# data & large files (shared through Google Drive, see data/README.md)
+data/raw/
+data/processed/
+runs/
+weights/*
+!weights/README.md
+*.pt
+*.pth
+*.onnx
+*.mp4
+*.avi
+*.zip
+tracking/results/videos/
+
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# os / editors
+.DS_Store
+.vscode/
+.idea/

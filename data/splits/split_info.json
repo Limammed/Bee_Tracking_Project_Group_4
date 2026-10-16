@@ -1,0 +1,63 @@
+{
+  "dataset": "bee_dataset_tiled",
+  "seed": 42,
+  "ratios": {
+    "train": 0.7,
+    "val": 0.15,
+    "test": 0.15
+  },
+  "stratified_by": [
+    "image resolution",
+    "bees per image (terciles)"
+  ],
+  "total_images": 985,
+  "splits": {
+    "train": {
+      "images": 689,
+      "boxes": 8529,
+      "mean_boxes_per_image": 12.38,
+      "max_boxes_per_image": 61,
+      "strata": {
+        "312x312_high": 120,
+        "312x312_low": 22,
+        "312x312_mid": 52,
+        "640x640_high": 115,
+        "640x640_low": 154,
+        "640x640_mid": 226
+      }
+    },
+    "val": {
+      "images": 148,
+      "boxes": 1958,
+      "mean_boxes_per_image": 13.23,
+      "max_boxes_per_image": 70,
+      "strata": {
+        "312x312_high": 25,
+        "312x312_low": 5,
+        "312x312_mid": 11,
+        "640x640_high": 25,
+        "640x640_low": 33,
+        "640x640_mid": 49
+      }
+    },
+    "test": {
+      "images": 148,
+      "boxes": 1907,
+      "mean_boxes_per_image": 12.89,
+      "max_boxes_per_image": 57,
+      "strata": {
+        "312x312_high": 25,
+        "312x312_low": 5,
+        "312x312_mid": 11,
+        "640x640_high": 25,
+        "640x640_low": 33,
+        "640x640_mid": 49
+      }
+    }
+  },
+  "sha256": {
+    "train": "b74b8d3aae4b6950ae8b0b4d9e667cbc65be4894ae07b8ed04436129fd6c3f8f",
+    "val": "aa0687b1524618091f5a24199753d023209dc204aefd8dba456096f1bfb71a41",
+    "test": "4e442df0f7a9652a5c2ab4fc25812b6836978f7ce5e3377f2a2af794ec045e84"
+  }
+}
