@@ -17,7 +17,7 @@ Get the data from the shared Google Drive (see `data/README.md`).
 ## Running each stage
 1. **Data split** (already done, committed): `python -m common.split_dataset --check`
 2. **Preprocessing**: TODO
-3. **Detection**: see `detection/yolo/README.md` and `detection/model_2/README.md`
+3. **Detection**: see `detection/yolo_model/README.md` and `detection/faster_rcnn/README.md`
 4. **Detector comparison**: TODO
 5. **Tracking**: see `tracking/README.md`
 

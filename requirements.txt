@@ -5,6 +5,9 @@ Pillow==10.2.0
 # opencv-python==
 # torch==            # use the Colab version
 # ultralytics==      # Member 1
-# <model 2 libs>==   # Member 2 (e.g. torchvision / transformers / pycocotools)
+# torchvision==      # Member 2 (Faster R-CNN) - use the Colab version
+torchmetrics==1.9.0  # Member 2: mAP during training
+pycocotools==2.0.11  # Member 2: torchmetrics mAP backend
+PyYAML==6.0.3        # configs
 # boxmot==           # Member 3
 # trackeval          # Member 3 (install from GitHub)

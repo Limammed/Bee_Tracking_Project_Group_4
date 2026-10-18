@@ -1,0 +1,38 @@
+# Faster R-CNN ResNet-50 FPN v2 - training WITHOUT the filter.
+# train_filtered.yaml is identical except `variant` (the filter experiment):
+# never change a value in one file without changing it in the other.
+
+variant: original          # original | filtered  -> data/processed/<variant>/
+seed: 0
+
+epochs: 30
+batch_size: 4              # out of memory on Colab -> 2 (and lr 0.005)
+num_workers: 2
+amp: true                  # mixed precision on GPU: less memory, faster
+
+optimizer:                 # SGD, the classic Faster R-CNN recipe
+  lr: 0.01
+  momentum: 0.9
+  weight_decay: 0.0001
+
+scheduler:
+  warmup_iters: 300        # lr grows linearly from lr * 0.001 to lr over the first iterations
+  lr_steps: [20, 26]       # lr x gamma once this many epochs are done (epochs 21-26: 0.001, 27-30: 0.0001)
+  gamma: 0.1
+
+model:                     # passed to model.build_model()
+  pretrained: true         # COCO weights
+  box_detections_per_img: 300
+  min_size: 800
+  max_size: 1333
+  box_score_thresh: 0.05
+  anchor_sizes: [32, 64, 128, 256, 512]
+
+eval_score_thresh: 0.001   # score threshold used for the validation mAP
+
+augment:                   # passed to data.transforms.train_transforms()
+  hflip: 0.5
+  vflip: 0.5
+  brightness: 0.2
+  contrast: 0.2
+  jitter_p: 0.5

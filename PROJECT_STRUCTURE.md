@@ -7,12 +7,11 @@ other two approve. Code is written locally; training / evaluation / tracking run
 
 | Member   | Owns                   | Responsibility |
 |----------|------------------------|----------------|
-| Member 1 | `detection/yolo/`      | YOLO detector: choice of version/size, training with & without filter, validation evaluation |
-| Member 2 | `detection/model_2/`   | Non-YOLO detector (e.g. Faster R-CNN, RT-DETR, DETR, RetinaNet): same full cycle |
+| Member 1 | `detection/yolo_model/`      | YOLO detector: choice of version/size, training with & without filter, validation evaluation |
+| Member 2 | `detection/faster_rcnn/` | Faster R-CNN (ResNet-50 FPN v2, torchvision): same full cycle |
 | Member 3 | `tracking/`            | Tracking GT, 2–3 trackers, MOT export, tracking metrics, output videos, failure cases |
 | All      | `common/`, `detection/comparison/`, `report/`, root files | Shared code, detector selection, final test evaluation, report |
 
-> Rename `model_2/` to the real model name once chosen (e.g. `faster_rcnn/`) — one PR, early.
 
 ---
 
@@ -74,7 +73,7 @@ Bee-Tracking-Project/
 │   └── plot_training.py          # train/val loss + mAP curves from train_log.csv   [req 2.1]
 │
 ├── detection/
-│   ├── yolo/                     # 👤 Member 1 only
+│   ├── yolo_model/               # 👤 Member 1 only
 │   │   ├── README.md             # chosen version/size + why, exact commands, settings table
 │   │   ├── configs/
 │   │   │   ├── train_original.yaml   # epochs, imgsz, batch, optimizer, lr0, weights (COCO), seed
@@ -89,7 +88,7 @@ Bee-Tracking-Project/
 │   │       ├── original/         #   train_log.csv, curves.png, metrics_val.json,
 │   │       └── filtered/         #   confusion_matrix.png, pr_curve.png, examples/
 │   │
-│   ├── model_2/                  # 👤 Member 2 only — SAME layout and SAME outputs as yolo/
+│   ├── faster_rcnn/              # 👤 Member 2 only — SAME layout and SAME outputs as yolo_model/
 │   │   ├── README.md
 │   │   ├── configs/{train_original,train_filtered}.yaml
 │   │   ├── data/                 # its own: YOLO→COCO conversion, resize, normalisation, aug.
@@ -110,7 +109,7 @@ Bee-Tracking-Project/
 │   ├── ground_truth/             # ✅ committed: MOT GT with track IDs for the 305 frames [req 3.3]
 │   │   └── M01C02/{gt/gt.txt, seqinfo.ini}
 │   ├── configs/                  # one yaml per tracker (e.g. bytetrack, botsort, ocsort)  [req 3.1]
-│   ├── run_tracking.py           # --detector {yolo,model_2} --weights --tracker --source
+│   ├── run_tracking.py           # --detector {yolo_model,faster_rcnn} --weights --tracker --source
 │   ├── export_mot.py             # → frame,id,x,y,w,h,conf,-1,-1,-1                     [req 3.3]
 │   ├── evaluate_mot.py           # TrackEval: HOTA, DetA, AssA, IDF1, MOTA, IDSW + FPS   [req 3.1]
 │   ├── render_video.py           # boxes + IDs + trajectory trails                       [req 3.2]
@@ -206,9 +205,9 @@ check recall on full frames before choosing.
 |---|---|---|
 | **1. Preprocessing** — choose ≥ 1 filter | `common/preprocessing.py` | All |
 | 1.1 Before/after example images | `common/make_filter_examples.py` → `report/figures/` | All |
-| 1.2 Same detector trained with & without filter | `configs/train_original.yaml` vs `train_filtered.yaml` — **YOLO required, model 2 recommended** | M1 (M2) |
+| 1.2 Same detector trained with & without filter | `configs/train_original.yaml` vs `train_filtered.yaml` — **YOLO required, Faster R-CNN recommended** | M1 (M2) |
 | 1.3 Compare / discuss if no gain | `comparison/results/filter_effect.csv` + report Discussion | All |
-| **2. Detection** — two different models | `detection/yolo/`, `detection/model_2/` | M1, M2 |
+| **2. Detection** — two different models | `detection/yolo_model/`, `detection/faster_rcnn/` | M1, M2 |
 | 2.1 Train/val/test sets | `data/splits/` (committed, fixed seed) | All |
 | 2.1 Epochs, weights (COCO vs scratch), best.pt/last.pt, optimizer, lr | `configs/*.yaml` + `metrics_val.json` + model README | M1, M2 |
 | 2.1 Train & val loss, under/overfitting | `train_log.csv` → `common/plot_training.py` → `results/*/curves.png` | M1, M2 |
@@ -251,8 +250,8 @@ MyDrive/BeeTracking/
 │   ├── continuous_frames.zip     # the 305 frames for tracking evaluation
 │   └── videos/
 ├── runs/
-│   ├── yolo/{original,filtered}/     # Member 1
-│   ├── model_2/{original,filtered}/  # Member 2
+│   ├── yolo_model/{original,filtered}/ # Member 1
+│   ├── faster_rcnn/{original,filtered}/ # Member 2
 │   └── tracking/                     # Member 3
 └── weights/                      # final best.pt of each model (tracking hand-off)
 ```
@@ -267,7 +266,7 @@ MyDrive/BeeTracking/
    %cd Bee-Tracking-Project
    !pip install -q -r requirements.txt
    !python -m common.colab_setup          # unzip data from Drive to /content/data
-   !python detection/yolo/train.py --config detection/yolo/configs/train_filtered.yaml
+   !python detection/yolo_model/train.py --config detection/yolo_model/configs/train_filtered.yaml
    ```
 4. **Results back to git:** small outputs are copied to Drive; download them into your
    `results/` folder locally and commit from your machine (no GitHub token in Colab).
@@ -296,17 +295,17 @@ MyDrive/BeeTracking/
 ## Git workflow
 
 - `main` is protected: no direct pushes, merge only through Pull Requests.
-- Branches: `yolo/<topic>`, `model2/<topic>`, `tracking/<topic>`, `common/<topic>`.
+- Branches: `yolo/<topic>`, `frcnn/<topic>`, `tracking/<topic>`, `common/<topic>`.
 - Before a PR: `git pull --rebase origin main`.
 - Only touch your folder. A change to `common/` or `requirements.txt` = its own small PR.
 - `requirements.txt`: add your libraries with pinned versions in a PR; check on Colab that
-  the YOLO and model 2 dependencies install together (torch version!).
+  the YOLO and Faster R-CNN dependencies install together (torch version!).
 - Never commit: datasets, videos, `*.pt` / `*.pth`, `runs/`, notebook outputs.
 
 ### `.github/CODEOWNERS`
 ```
-/detection/yolo/      @member1
-/detection/model_2/   @member2
+/detection/yolo_model/      @member1
+/detection/faster_rcnn/   @member2
 /tracking/            @member3
 /common/              @member1 @member2 @member3
 /requirements.txt     @member1 @member2 @member3
@@ -337,9 +336,9 @@ venv/
 
 ## Suggested plan (deadline 28 November 2026)
 
-| Week | Member 1 (YOLO) | Member 2 (model 2) | Member 3 (tracking) |
+| Week | Member 1 (YOLO) | Member 2 (Faster R-CNN) | Member 3 (tracking) |
 |------|-----------------|--------------------|---------------------|
-| 1 (→ Oct 25) | Together: `prepare_dataset`, `preprocessing`, `paths`, `colab_setup`, splits committed, data on Drive; `detector_interface`, `eval_detection` | Choose model 2, write its `data/` adapter | MOT ground truth on the 305 frames |
+| 1 (→ Oct 25) | Together: `prepare_dataset`, `preprocessing`, `paths`, `colab_setup`, splits committed, data on Drive; `detector_interface`, `eval_detection` | Faster R-CNN `data/` adapter | MOT ground truth on the 305 frames |
 | 2 (→ Nov 1) | Train original + filtered | Train original + filtered | Tracking pipeline with a pretrained YOLO via the Detector API; TrackEval working |
 | 3 (→ Nov 8) | Tune, `metrics_val.json`, curves | Tune, `metrics_val.json`, curves | 2–3 trackers, output videos |
 | 4 (→ Nov 15) | Together: compare, select, test-set eval, `best.pt` → Drive | | Final runs with selected detector, FPS, 3 failure cases |

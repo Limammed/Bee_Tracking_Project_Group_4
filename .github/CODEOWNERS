@@ -1,6 +1,6 @@
 # Replace @memberN with the GitHub usernames.
-/detection/yolo/      @member1
-/detection/model_2/   @member2
+/detection/yolo_model/      @member1
+/detection/faster_rcnn/ @member2
 /tracking/            @member3
 /common/              @member1 @member2 @member3
 /data/splits/         @member1 @member2 @member3

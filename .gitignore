@@ -23,3 +23,6 @@ venv/
 .DS_Store
 .vscode/
 .idea/
+
+# personal notes (not shared)
+detection/faster_rcnn/FASTER_RCNN_PLAN.md
