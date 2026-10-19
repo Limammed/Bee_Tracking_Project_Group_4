@@ -11,6 +11,8 @@ weights/*
 *.avi
 *.zip
 tracking/results/videos/
+data/splits_clahe/
+detection/yolo_model/data/
 
 # python
 __pycache__/
