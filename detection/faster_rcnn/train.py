@@ -40,6 +40,7 @@ from detection.faster_rcnn.data.transforms import train_transforms
 from detection.faster_rcnn.model import build_model, count_parameters
 
 LOG_COLUMNS = ["epoch", "train_loss", "val_loss", "val_map50", "val_map50_95", "lr", "epoch_time_s", "gpu_mem_gb"]
+TABLE_HEADER = "  epoch | train loss | val loss |  mAP50 | mAP50-95 |      lr |   time |  GPU mem |"
 WARMUP_FACTOR = 0.001
 
 
@@ -95,6 +96,7 @@ def train_one_epoch(model, loader, optimizer, scheduler, scaler, device, amp, ep
     model.train()
     total, n = 0.0, 0
     start = time.perf_counter()
+    progress_marks = {len(loader) * q // 4 for q in (1, 2, 3)}
     for i, (images, targets) in enumerate(loader, start=1):
         images, targets = to_device(images, targets, device)
         with torch.autocast(device_type=device.type, enabled=amp):
@@ -111,9 +113,9 @@ def train_one_epoch(model, loader, optimizer, scheduler, scaler, device, amp, ep
 
         total += loss.item()
         n += 1
-        if i % 20 == 0 or i == len(loader):
-            print(f"  epoch {epoch}/{epochs}  iter {i}/{len(loader)}  loss {total / n:.4f}  "
-                  f"lr {optimizer.param_groups[0]['lr']:.5f}  {time.perf_counter() - start:.0f}s", flush=True)
+        if i in progress_marks:  # 25 %, 50 %, 75 % of the epoch (100 % is the epoch row)
+            print(f"   ...  {epoch:>3}/{epochs}  {100 * i // len(loader):>3}%  train loss {total / n:.4f}  "
+                  f"{time.perf_counter() - start:.0f}s", flush=True)
     return total / max(n, 1)
 
 
@@ -218,8 +220,14 @@ def main() -> None:
 
     gpu = torch.cuda.get_device_name(device) if device.type == "cuda" else platform.processor() or "cpu"
     total_params, trainable = count_parameters(model)
-    print(f"Faster R-CNN v2 | variant {config['variant']} | {len(train_ds)} train / {len(val_ds)} val images | "
-          f"device {gpu} | AMP {amp} | {trainable / 1e6:.1f}M trainable params\nOutput: {out_dir}")
+    rule = "=" * len(TABLE_HEADER)
+    print(f"{rule}\n Faster R-CNN ResNet-50 FPN v2 | variant: {config['variant']}\n"
+          f" data   {len(train_ds)} train / {len(val_ds)} val images | batch {config['batch_size']} | "
+          f"{len(train_loader)} iterations per epoch\n"
+          f" model  {trainable / 1e6:.1f}M trainable parameters | device {gpu} | AMP {amp}\n"
+          f" run    epochs {start_epoch}-{config['epochs']} | lr {config['optimizer']['lr']} "
+          f"(/10 after epochs {', '.join(map(str, config['scheduler']['lr_steps']))})\n"
+          f" output {out_dir}\n{rule}\n{TABLE_HEADER}\n{'-' * len(TABLE_HEADER)}", flush=True)
 
     for epoch in range(start_epoch, config["epochs"] + 1):
         epoch_start = time.perf_counter()
@@ -251,10 +259,9 @@ def main() -> None:
                      "best_epoch": best_epoch, "train_time_s": train_time,
                      "rng": {"torch": torch.get_rng_state()}, "variant": config["variant"]}, last_path)
 
-        print(f"epoch {epoch}/{config['epochs']}  train_loss {train_loss:.4f}  val_loss {val_loss:.4f}  "
-              f"mAP50 {maps['map50']:.4f}  mAP50-95 {maps['map50_95']:.4f}  {epoch_time:.0f}s  "
-              f"peak GPU mem {gpu_mem:.1f} GB"
-              f"{'  * best' if improved else ''}", flush=True)
+        print(f"{epoch:>3}/{config['epochs']:<3} | {train_loss:>10.4f} | {val_loss:>8.4f} | {maps['map50']:>6.4f} "
+              f"| {maps['map50_95']:>8.4f} | {row['lr']:>7.0e} | {epoch_time:>5.0f}s | {gpu_mem:>5.1f} GB "
+              f"| {'* best' if improved else ''}", flush=True)
 
     info = {
         "model": "fasterrcnn_resnet50_fpn_v2", "variant": config["variant"], "device": gpu, "amp": amp,
@@ -266,7 +273,10 @@ def main() -> None:
         "torch": torch.__version__, "torchvision": torchvision.__version__, "python": platform.python_version(),
     }
     (out_dir / "run_info.json").write_text(json.dumps(info, indent=2) + "\n")
-    print(f"Done. Best val mAP50-95 {best_map:.4f} at epoch {best_epoch}. Results in {out_dir}")
+    print(f"{'=' * len(TABLE_HEADER)}\n Done in {train_time / 60:.1f} min. "
+          f"Best val mAP50-95 {best_map:.4f} at epoch {best_epoch} -> best.pt\n"
+          f" {out_dir}: best.pt, last.pt, train_log.csv, config.yaml, run_info.json\n"
+          f" Curves: python -m common.plot_training {out_dir}\n{'=' * len(TABLE_HEADER)}")
 
 
 if __name__ == "__main__":

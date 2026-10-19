@@ -9,5 +9,6 @@ Pillow==10.2.0
 torchmetrics==1.9.0  # Member 2: mAP during training
 pycocotools==2.0.11  # Member 2: torchmetrics mAP backend
 PyYAML==6.0.3        # configs
+matplotlib==3.11.2   # training curves (common/plot_training.py)
 # boxmot==           # Member 3
 # trackeval          # Member 3 (install from GitHub)

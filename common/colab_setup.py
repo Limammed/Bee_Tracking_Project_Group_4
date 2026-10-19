@@ -15,6 +15,7 @@ so they are copied once to /content/data (fast local disk, erased at the end of 
     MyDrive/BeeTracking/data/continuous_frames.zip ──► /content/data/continuous/
 """
 import argparse
+import json
 import shutil
 import subprocess
 import sys
@@ -24,13 +25,45 @@ import zipfile
 from common.paths import DRIVE_ROOT, IN_COLAB, PROCESSED_DIR
 
 ZIPS = {"original": "bee_original.zip", "filtered": "bee_filtered.zip", "continuous": "continuous_frames.zip"}
+IMAGE_SUFFIXES = (".jpg", ".jpeg", ".png")
+
+
+def count_images(folder) -> int:
+    return sum(1 for p in folder.iterdir() if p.suffix.lower() in IMAGE_SUFFIXES) if folder.is_dir() else 0
+
+
+def check_part(part: str) -> list[str]:
+    """Compare the extracted files with the counts in meta.json. Returns the problems found."""
+    target = PROCESSED_DIR / part
+    meta_file = target / "meta.json"
+    if not meta_file.exists():
+        return [f"{meta_file} missing"]
+    meta = json.loads(meta_file.read_text())
+    if part == "continuous":
+        expected = {"images": meta["frames"]}
+    else:
+        expected = {f"images/{s}": c["images"] for s, c in meta["counts"].items()}
+        expected |= {f"labels/{s}": c["images"] for s, c in meta["counts"].items()}
+    problems = []
+    for sub, n in expected.items():
+        folder = target / sub
+        found = count_images(folder) if sub.startswith("images") else \
+            (sum(1 for p in folder.glob("*.txt")) if folder.is_dir() else 0)
+        if found != n:
+            problems.append(f"{folder}: {found} files, expected {n}")
+    return problems
 
 
 def setup_part(part: str, force: bool) -> None:
     target = PROCESSED_DIR / part
     if target.is_dir() and any(target.iterdir()) and not force:
-        print(f"  {part:<10} already in {target} (use --force to copy it again)")
-        return
+        problems = check_part(part)
+        if not problems:
+            print(f"  {part:<10} already in {target} (use --force to copy it again)")
+            return
+        print(f"  {part:<10} incomplete in {target}, copying it again:")
+        for problem in problems:
+            print(f"    {problem}")
     source = DRIVE_ROOT / "data" / ZIPS[part]
     if not source.exists():
         sys.exit(f"{source} not found. Check that the BeeTracking folder is shared with you and that "
@@ -43,9 +76,17 @@ def setup_part(part: str, force: bool) -> None:
     if target.exists():
         shutil.rmtree(target)
     with zipfile.ZipFile(local_zip) as archive:
+        bad = archive.testzip()
+        if bad is not None:
+            sys.exit(f"{source} is corrupted (first bad file: {bad}). Upload the zip to Drive again.")
         archive.extractall(PROCESSED_DIR)
     local_zip.unlink()
-    n_images = sum(1 for p in target.rglob("*") if p.suffix.lower() in (".jpg", ".jpeg", ".png"))
+    problems = check_part(part)
+    if problems:
+        sys.exit(f"{source} is incomplete:\n    " + "\n    ".join(problems) + "\n"
+                 "Rebuild it locally (python -m common.prepare_dataset --only " + part + " --zip) "
+                 "and upload it to Drive again, replacing the old one.")
+    n_images = sum(1 for p in target.rglob("*") if p.suffix.lower() in IMAGE_SUFFIXES)
     print(f"  {part:<10} {n_images} images -> {target}  ({time.perf_counter() - start:.0f}s)")
 
 

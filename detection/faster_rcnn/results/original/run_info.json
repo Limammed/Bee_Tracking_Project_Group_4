@@ -1,0 +1,19 @@
+{
+  "model": "fasterrcnn_resnet50_fpn_v2",
+  "variant": "original",
+  "device": "Tesla T4",
+  "amp": true,
+  "epochs": 30,
+  "best_epoch": 28,
+  "best_val_map50_95": 0.58126,
+  "train_time_min": 57.9,
+  "peak_gpu_mem_gb": 3.07,
+  "train_images": 689,
+  "val_images": 148,
+  "params_total": 43256153,
+  "params_trainable": 43030809,
+  "seed": 0,
+  "torch": "2.11.0+cu130",
+  "torchvision": "0.26.0+cu130",
+  "python": "3.13.15"
+}
