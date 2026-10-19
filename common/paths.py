@@ -13,7 +13,7 @@ from pathlib import Path
 IN_COLAB = "COLAB_RELEASE_TAG" in os.environ or "google.colab" in sys.modules
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-DRIVE_ROOT = Path("/content/drive/MyDrive/BeeTracking")
+DRIVE_ROOT = Path("/content/drive/MyDrive/BeeTrackingProject")
 
 # Data
 DATA_DIR = REPO_ROOT / "data"
