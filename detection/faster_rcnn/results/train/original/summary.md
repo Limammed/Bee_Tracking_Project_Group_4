@@ -1,10 +1,10 @@
-# Training summary: original
+# Training summary: No filter
 
 Source: `train_log.csv` · device Tesla T4
 
 | Run | Best epoch | val mAP50-95 | val mAP50 | Last-epoch mAP50-95 | Min val loss (epoch) | Train time (min) | Peak GPU mem (GB) |
 |---|---|---|---|---|---|---|---|
-| original | 28/30 | **0.581** | 0.892 | 0.581 | 0.469 (22) | 57.9 | 3.07 |
+| No filter | 28/30 | **0.581** | 0.892 | 0.581 | 0.469 (22) | 57.9 | 3.07 |
 
 ## Selected epochs
 
@@ -21,3 +21,4 @@ Source: `train_log.csv` · device Tesla T4
 - mAP50-95 went from 0.406 (epoch 1) to 0.581 (epoch 28), +0.175.
 - Learning rate divided by 10 after epoch(s) 20, 26.
 - Final val loss - train loss = 0.263 (a growing gap means overfitting).
+- Last 5 epochs: val mAP50-95 0.581 ± 0.001 (stable plateau if the std is small).

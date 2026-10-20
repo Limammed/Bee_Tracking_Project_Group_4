@@ -1,8 +1,5 @@
-"""All project paths in one place. Works locally and on Google Colab.
-
-Import this module instead of hard-coding paths:
-
-    from common.paths import SPLITS_DIR, TILED_DIR
+"""
+    All project paths in one place.
 """
 import os
 import sys

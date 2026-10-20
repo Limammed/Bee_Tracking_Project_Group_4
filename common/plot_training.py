@@ -5,12 +5,12 @@ Reads a run folder (or its log file directly):
     YOLOv8        results.csv     Ultralytics columns, converted to the names above
 
 One run -> a 2x2 figure (loss, mAP, gap val-train loss, learning rate) + a summary table:
-    python -m common.plot_training detection/faster_rcnn/results/original
+    python -m common.plot_training detection/faster_rcnn/results/train/original
 
-Several runs -> the same files for each run + comparison curves (val mAP and val loss overlaid):
-    python -m common.plot_training detection/faster_rcnn/results/original \\
-        detection/faster_rcnn/results/filtered --labels "FRCNN original" "FRCNN CLAHE" \\
-        --name frcnn_filter_comparison
+Several runs -> the same files for each run + comparison (the FIRST run is the reference):
+    python -m common.plot_training detection/faster_rcnn/results/train/original \\
+        detection/faster_rcnn/results/train/filtered --labels "FRCNN original" "FRCNN CLAHE" \\
+        --name frcnn_filter_comparison --title "Faster R-CNN: CLAHE filter vs no filter"
 
 Outputs:
     <run>/training_curves.png, <run>/summary.md          (next to each log)
@@ -22,6 +22,7 @@ figure overlays the losses only when every run comes from the same model.
 import argparse
 import csv
 import json
+import statistics
 from pathlib import Path
 
 import matplotlib
@@ -33,6 +34,7 @@ from common.paths import REPORT_FIGURES_DIR, REPO_ROOT  # noqa: E402
 
 REPORT_TABLES_DIR = REPO_ROOT / "report" / "tables"
 LOG_NAMES = ("train_log.csv", "results.csv")
+STABLE_EPOCHS = 5  # last N epochs: mean ± std of val mAP50-95 = how much the score moves on its own
 COLORS = ("tab:blue", "tab:orange", "tab:green", "tab:red", "tab:purple", "tab:brown")
 
 
@@ -118,6 +120,9 @@ def summary(run: Run) -> dict:
         "final_train_loss": d["train_loss"][last],
         "final_val_loss": d["val_loss"][last],
     }
+    tail = d["val_map50_95"][-STABLE_EPOCHS:]
+    out["tail_mean"] = statistics.mean(tail)
+    out["tail_std"] = statistics.stdev(tail) if len(tail) > 1 else 0.0
     if "epoch_time_s" in d:
         out["train_time_min"] = sum(d["epoch_time_s"]) / 60
     out["train_time_min"] = run.info.get("train_time_min", out.get("train_time_min"))
@@ -147,6 +152,44 @@ def summary_table(runs: list[Run]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def comparison_markdown(runs: list[Run], title: str) -> str:
+    """Side-by-side table, differences vs the first run (the reference) and a noise-aware verdict."""
+    rows = [summary(r) for r in runs]
+    ref = rows[0]
+    lines = [f"# {title}", "", f"Reference: **{ref['run']}**. Values on the validation set "
+             f"(148 images). Stability = mean ± std of val mAP50-95 over the last {STABLE_EPOCHS} epochs.", "",
+             "| Run | Best epoch | val mAP50-95 | Δ vs ref | val mAP50 | Δ vs ref "
+             f"| Stability (last {STABLE_EPOCHS}) | Min val loss | Train time (min) |",
+             "|---|---|---|---|---|---|---|---|---|"]
+    for s in rows:
+        d95, d50 = s["best_map50_95"] - ref["best_map50_95"], s["best_map50"] - ref["best_map50"]
+        same = s is ref
+        lines.append(
+            f"| {s['run']} | {s['best_epoch']}/{s['epochs']} | **{fmt(s['best_map50_95'])}** "
+            f"| {'-' if same else f'{d95:+.3f}'} | {fmt(s['best_map50'])} | {'-' if same else f'{d50:+.3f}'} "
+            f"| {s['tail_mean']:.3f} ± {s['tail_std']:.3f} | {fmt(s['min_val_loss'])} "
+            f"| {fmt(s['train_time_min'], 1)} |")
+
+    lines += ["", "## Reading", ""]
+    for s, run in zip(rows[1:], runs[1:]):
+        diff = s["best_map50_95"] - ref["best_map50_95"]
+        noise = max(ref["tail_std"], s["tail_std"])
+        common = [e for e in run.epochs if e in runs[0].epochs]
+        wins = sum(run.data["val_map50_95"][run.epochs.index(e)] >
+                   runs[0].data["val_map50_95"][runs[0].epochs.index(e)] for e in common)
+        relative = abs(diff) / ref["best_map50_95"]
+        word = "better" if diff > 0 else "worse"
+        verdict = ("within the epoch-to-epoch noise: no real difference" if abs(diff) <= 2 * noise
+                   else f"slightly {word} (small gap, one training run per setting)" if relative < 0.02
+                   else word)
+        lines.append(f"- **{s['run']}** vs **{ref['run']}**: best mAP50-95 {diff:+.4f} "
+                     f"({100 * diff / ref['best_map50_95']:+.1f} %), noise level ±{noise:.4f} → {verdict}. "
+                     f"Higher mAP50-95 at {wins}/{len(common)} epochs.")
+    lines.append(f"- The decision uses the best epoch (best.pt), the difference must exceed about twice the "
+                 f"variation of the last {STABLE_EPOCHS} epochs to be meaningful.")
+    return "\n".join(lines) + "\n"
+
+
 def run_markdown(run: Run) -> str:
     s = summary(run)
     d = run.data
@@ -170,6 +213,8 @@ def run_markdown(run: Run) -> str:
         lines.append(f"- Learning rate divided by 10 after epoch(s) {', '.join(map(str, run.lr_drops()))}.")
     gap = s["final_val_loss"] - s["final_train_loss"]
     lines.append(f"- Final val loss - train loss = {gap:.3f} (a growing gap means overfitting).")
+    lines.append(f"- Last {STABLE_EPOCHS} epochs: val mAP50-95 {s['tail_mean']:.3f} ± {s['tail_std']:.3f} "
+                 "(stable plateau if the std is small).")
     return "\n".join(lines) + "\n"
 
 
@@ -219,25 +264,50 @@ def plot_run(run: Run, out: Path) -> None:
     plt.close(fig)
 
 
-def plot_comparison(runs: list[Run], out: Path) -> None:
+def plot_comparison(runs: list[Run], out: Path, title: str) -> None:
+    """2x2: val mAP50-95, val mAP50, difference vs the first run per epoch, losses (same model only)."""
     same_model = len({r.model for r in runs}) == 1
-    n = 3 if same_model else 2
-    fig, axes = plt.subplots(1, n, figsize=(6 * n, 4.5), constrained_layout=True)
+    ref = runs[0]
+    fig, axes = plt.subplots(2, 2, figsize=(13, 9), constrained_layout=True)
+    fig.suptitle(title, fontsize=13)
+    (ax95, ax50), (axdiff, axloss) = axes
     for run, color in zip(runs, COLORS):
         d, ep, b = run.data, run.epochs, run.best_index
-        axes[0].plot(ep, d["val_map50_95"], "-", color=color, label=f"{run.label} ({d['val_map50_95'][b]:.3f})")
-        axes[0].plot(ep[b], d["val_map50_95"][b], "*", ms=14, color=color, markeredgecolor="black")
-        axes[1].plot(ep, d["val_map50"], "-", color=color, label=f"{run.label} ({d['val_map50'][b]:.3f})")
+        ax95.plot(ep, d["val_map50_95"], "o-", ms=3, color=color, label=f"{run.label} (best {d['val_map50_95'][b]:.3f})")
+        ax95.plot(ep[b], d["val_map50_95"][b], "*", ms=16, color=color, markeredgecolor="black", zorder=5)
+        ax50.plot(ep, d["val_map50"], "o-", ms=3, color=color, label=f"{run.label} (at best epoch {d['val_map50'][b]:.3f})")
         if same_model:
-            axes[2].plot(ep, d["train_loss"], "--", color=color, alpha=0.7, label=f"{run.label} train")
-            axes[2].plot(ep, d["val_loss"], "-", color=color, label=f"{run.label} val")
-    axes[0].set(title="Validation mAP50-95 (★ = best epoch)", ylabel="mAP50-95")
-    axes[1].set(title="Validation mAP50 (value at best epoch)", ylabel="mAP50")
+            axloss.plot(ep, d["train_loss"], "--", color=color, alpha=0.7, label=f"{run.label} train")
+            axloss.plot(ep, d["val_loss"], "-", color=color, label=f"{run.label} val")
+
+    width = 0.8 / max(len(runs) - 1, 1)
+    for k, (run, color) in enumerate(zip(runs[1:], COLORS[1:])):
+        common = [e for e in run.epochs if e in ref.epochs]
+        diff = [run.data["val_map50_95"][run.epochs.index(e)] - ref.data["val_map50_95"][ref.epochs.index(e)]
+                for e in common]
+        axdiff.bar([e + (k - (len(runs) - 2) / 2) * width for e in common], diff, width=width, color=color,
+                   alpha=0.8, label=f"{run.label} - {ref.label}")
+    noise = max(summary(r)["tail_std"] for r in runs)
+    axdiff.axhspan(-2 * noise, 2 * noise, color="gray", alpha=0.15, label=f"noise band ±{2 * noise:.3f}")
+    axdiff.axhline(0, color="black", linewidth=0.8)
+
+    # zoom on the useful range: both runs are far above 0
+    low = min(min(r.data["val_map50_95"]) for r in runs)
+    ax95.set(title="Validation mAP50-95 (★ = best epoch = best.pt)", ylabel="mAP50-95", ylim=(low - 0.02, None))
+    ax50.set(title="Validation mAP50", ylabel="mAP50")
+    axdiff.set(title=f"Difference in val mAP50-95 vs {ref.label} (> 0: better)", ylabel="Δ mAP50-95")
     if same_model:
-        axes[2].set(title="Loss", ylabel="loss")
-    for ax in axes:
+        axloss.set(title="Loss (dashed = train, solid = val)", ylabel="loss")
+    else:
+        axloss.axis("off")
+        axloss.text(0.5, 0.5, "Losses not shown: different models\ndefine their losses differently.",
+                    ha="center", va="center", transform=axloss.transAxes)
+    for ax in axes.flat:
+        if not ax.axison:
+            continue
         ax.set_xlabel("epoch")
         ax.grid(alpha=0.3)
+        mark_lr_drops(ax, ref)
         ax.legend(fontsize=9)
     fig.savefig(out, dpi=150)
     plt.close(fig)
@@ -249,6 +319,7 @@ def main() -> None:
     parser.add_argument("runs", nargs="+", type=Path, help="run folders or train_log.csv / results.csv files")
     parser.add_argument("--labels", nargs="+", help="one display name per run (default: folder name)")
     parser.add_argument("--name", default="training_comparison", help="file name of the comparison outputs")
+    parser.add_argument("--title", default="Training comparison", help="title of the comparison figure / table")
     args = parser.parse_args()
     if args.labels and len(args.labels) != len(args.runs):
         parser.error("--labels needs one name per run")
@@ -265,8 +336,8 @@ def main() -> None:
         REPORT_FIGURES_DIR.mkdir(parents=True, exist_ok=True)
         REPORT_TABLES_DIR.mkdir(parents=True, exist_ok=True)
         figure, table = REPORT_FIGURES_DIR / f"{args.name}.png", REPORT_TABLES_DIR / f"{args.name}.md"
-        plot_comparison(runs, figure)
-        table.write_text(summary_table(runs))
+        plot_comparison(runs, figure, args.title)
+        table.write_text(comparison_markdown(runs, args.title))
         print(f"comparison -> {figure}, {table}")
 
 

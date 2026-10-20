@@ -37,5 +37,20 @@ Training on Colab: open `colab_train.ipynb` (File → Open notebook → GitHub),
 (`best.pt`, `last.pt`, `train_log.csv`, `config.yaml`, `run_info.json`). Resume after a
 disconnect with `--resume`.
 
+Validation on Colab: open `colab_evaluate.ipynb`, run the cells. For each model it runs
+```bash
+python -m detection.faster_rcnn.predict --weights <run>/best.pt --split val    # -> <run>/val/predictions.json
+python -m common.eval_detection --pred <run>/val/predictions.json               # -> metrics_val.json + figures
+```
+then `detection.comparison.compare_detectors` on the two `metrics_val.json`.
+
 ## Results
-`results/original/` and `results/filtered/`: metrics_val.json, train_log.csv, curves, confusion matrix.
+```
+results/
+├── train/{original,filtered}/   train_log.csv, config.yaml, run_info.json, training_curves.png, summary.md
+└── val/
+    ├── {original,filtered}/      metrics_val.json, predict_info.json, pr_curve.png, f1_curve.png,
+    │                             confusion_matrix.png, examples/  (no predictions.json: stays on Drive)
+    └── frcnn_filter_val.{md,csv,png}   no filter vs CLAHE on val
+```
+Curves of the training runs: `python -m common.plot_training detection/faster_rcnn/results/train/original detection/faster_rcnn/results/train/filtered`.
