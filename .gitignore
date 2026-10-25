@@ -13,6 +13,17 @@ weights/*
 tracking/results/videos/
 data/splits_clahe/
 detection/yolo_model/data/
+data/splits/test/
+data/splits/train/
+data/splits/val/
+
+tracking_results/
+tracking_results_1/
+tracking_eval/
+cropped_video/
+__pycache__/
+*.mp4
+*.avi
 
 # python
 __pycache__/
