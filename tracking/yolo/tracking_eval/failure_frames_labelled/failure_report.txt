@@ -1,0 +1,195 @@
+== bytetrack ==
+ID switches: 85   miss frames: 9
+  switch at frame 27: bee 73 went from ID 51 to ID 88
+  switch at frame 39: bee 40 went from ID 48 to ID 92
+  switch at frame 42: bee 55 went from ID 72 to ID 94
+  switch at frame 48: bee 37 went from ID 89 to ID 48
+  switch at frame 51: bee 29 went from ID 84 to ID 96
+  switch at frame 51: bee 73 went from ID 88 to ID 51
+  switch at frame 54: bee 65 went from ID 84 to ID 98
+  switch at frame 54: bee 8 went from ID 52 to ID 97
+  switch at frame 57: bee 37 went from ID 48 to ID 89
+  switch at frame 60: bee 55 went from ID 94 to ID 72
+  switch at frame 66: bee 48 went from ID 65 to ID 91
+  switch at frame 78: bee 73 went from ID 51 to ID 100
+  switch at frame 84: bee 116 went from ID 100 to ID 75
+  switch at frame 87: bee 8 went from ID 97 to ID 107
+  switch at frame 90: bee 73 went from ID 100 to ID 51
+  switch at frame 102: bee 35 went from ID 27 to ID 110
+  switch at frame 105: bee 37 went from ID 89 to ID 112
+  switch at frame 105: bee 24 went from ID 71 to ID 111
+  switch at frame 171: bee 104 went from ID 75 to ID 119
+  switch at frame 174: bee 48 went from ID 91 to ID 121
+  switch at frame 177: bee 234 went from ID 107 to ID 72
+  switch at frame 207: bee 48 went from ID 121 to ID 125
+  switch at frame 219: bee 74 went from ID 51 to ID 126
+  switch at frame 240: bee 260 went from ID 25 to ID 129
+  switch at frame 249: bee 16 went from ID 56 to ID 130
+  switch at frame 285: bee 48 went from ID 125 to ID 132
+  switch at frame 294: bee 57 went from ID 73 to ID 136
+  switch at frame 297: bee 27 went from ID 11 to ID 137
+  switch at frame 297: bee 73 went from ID 51 to ID 126
+  switch at frame 306: bee 137 went from ID 26 to ID 133
+  switch at frame 312: bee 48 went from ID 132 to ID 141
+  switch at frame 315: bee 37 went from ID 112 to ID 144
+  switch at frame 342: bee 39 went from ID 55 to ID 33
+  switch at frame 342: bee 29 went from ID 96 to ID 147
+  switch at frame 381: bee 137 went from ID 133 to ID 146
+  switch at frame 387: bee 137 went from ID 146 to ID 133
+  switch at frame 417: bee 280 went from ID 143 to ID 152
+  switch at frame 429: bee 304 went from ID 149 to ID 156
+  switch at frame 429: bee 325 went from ID 153 to ID 83
+  switch at frame 444: bee 55 went from ID 72 to ID 107
+  switch at frame 480: bee 73 went from ID 126 to ID 164
+  switch at frame 483: bee 280 went from ID 152 to ID 165
+  switch at frame 486: bee 74 went from ID 126 to ID 164
+  switch at frame 495: bee 329 went from ID 138 to ID 166
+  switch at frame 519: bee 39 went from ID 33 to ID 171
+  switch at frame 525: bee 137 went from ID 133 to ID 170
+  switch at frame 528: bee 137 went from ID 170 to ID 133
+  switch at frame 549: bee 280 went from ID 165 to ID 174
+  switch at frame 573: bee 30 went from ID 78 to ID 174
+  switch at frame 603: bee 343 went from ID 163 to ID 177
+  switch at frame 606: bee 349 went from ID 173 to ID 105
+  switch at frame 618: bee 350 went from ID 173 to ID 179
+  switch at frame 639: bee 342 went from ID 96 to ID 184
+  switch at frame 639: bee 29 went from ID 147 to ID 186
+  switch at frame 639: bee 30 went from ID 174 to ID 185
+  switch at frame 642: bee 47 went from ID 61 to ID 98
+  switch at frame 642: bee 124 went from ID 105 to ID 187
+  switch at frame 654: bee 65 went from ID 98 to ID 190
+  switch at frame 663: bee 47 went from ID 98 to ID 192
+  switch at frame 669: bee 341 went from ID 107 to ID 184
+  switch at frame 669: bee 63 went from ID 2 to ID 191
+  switch at frame 672: bee 63 went from ID 191 to ID 2
+  switch at frame 672: bee 303 went from ID 144 to ID 195
+  switch at frame 675: bee 304 went from ID 156 to ID 194
+  switch at frame 696: bee 304 went from ID 194 to ID 197
+  switch at frame 714: bee 27 went from ID 137 to ID 188
+  switch at frame 732: bee 304 went from ID 197 to ID 200
+  switch at frame 750: bee 352 went from ID 174 to ID 192
+  switch at frame 765: bee 47 went from ID 192 to ID 174
+  switch at frame 771: bee 351 went from ID 171 to ID 202
+  switch at frame 777: bee 27 went from ID 188 to ID 203
+  switch at frame 786: bee 341 went from ID 184 to ID 204
+  switch at frame 795: bee 62 went from ID 50 to ID 205
+  switch at frame 798: bee 67 went from ID 66 to ID 187
+  switch at frame 801: bee 67 went from ID 187 to ID 66
+  switch at frame 807: bee 341 went from ID 204 to ID 208
+  switch at frame 816: bee 124 went from ID 187 to ID 66
+  switch at frame 825: bee 67 went from ID 66 to ID 212
+  switch at frame 828: bee 124 went from ID 66 to ID 40
+  switch at frame 828: bee 331 went from ID 42 to ID 213
+  switch at frame 831: bee 348 went from ID 147 to ID 214
+  switch at frame 831: bee 341 went from ID 208 to ID 175
+  switch at frame 834: bee 124 went from ID 40 to ID 66
+  switch at frame 879: bee 383 went from ID 192 to ID 220
+  switch at frame 879: bee 361 went from ID 171 to ID 222
+  miss at frame 0: 30 bees not found (bee numbers: [0, 11, 18, 19, 20, 21, 23, 24, 25, 28, 29, 30, 37, 38, 48, 50, 53, 55, 57, 65, 66, 67, 69, 72, 74, 77, 82, 84, 86, 87])
+  miss at frame 108: 101 bees not found (bee numbers: [144, 143, 131, 86, 104, 140, 74, 57, 53, 48, 146, 98, 108, 142, 116, 133, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 40, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233])
+  miss at frame 279: 25 bees not found (bee numbers: [279, 29, 280, 277, 57, 278, 133, 264, 263, 18, 108, 21, 258, 27, 276, 123, 259, 37, 73, 82, 234, 131, 255, 260, 275])
+  miss at frame 282: 28 bees not found (bee numbers: [279, 29, 280, 277, 57, 278, 133, 264, 6, 263, 18, 108, 21, 258, 27, 276, 123, 259, 62, 37, 73, 82, 234, 131, 255, 260, 48, 275])
+  miss at frame 285: 25 bees not found (bee numbers: [279, 29, 280, 281, 57, 278, 133, 264, 263, 18, 108, 21, 258, 27, 276, 123, 259, 55, 62, 37, 73, 234, 131, 255, 275])
+  miss at frame 288: 25 bees not found (bee numbers: [275, 260, 255, 131, 234, 73, 37, 62, 259, 123, 276, 27, 258, 21, 108, 18, 263, 264, 133, 278, 57, 281, 280, 29, 279])
+  miss at frame 291: 24 bees not found (bee numbers: [275, 260, 282, 131, 234, 73, 69, 37, 259, 123, 276, 27, 258, 21, 108, 18, 263, 264, 133, 283, 57, 284, 280, 29])
+  miss at frame 294: 25 bees not found (bee numbers: [285, 260, 282, 131, 234, 73, 37, 55, 259, 123, 276, 27, 258, 21, 108, 18, 11, 263, 264, 133, 286, 284, 280, 29, 279])
+  miss at frame 297: 24 bees not found (bee numbers: [279, 29, 280, 287, 288, 133, 264, 263, 18, 108, 21, 258, 276, 123, 259, 55, 37, 74, 234, 131, 282, 260, 48, 285])
+
+== botsort ==
+ID switches: 87   miss frames: 9
+  switch at frame 36: bee 74 went from ID 83 to ID 51
+  switch at frame 39: bee 40 went from ID 48 to ID 88
+  switch at frame 42: bee 55 went from ID 72 to ID 90
+  switch at frame 48: bee 37 went from ID 85 to ID 48
+  switch at frame 51: bee 29 went from ID 81 to ID 91
+  switch at frame 54: bee 65 went from ID 81 to ID 92
+  switch at frame 57: bee 37 went from ID 48 to ID 85
+  switch at frame 60: bee 55 went from ID 90 to ID 72
+  switch at frame 63: bee 55 went from ID 72 to ID 90
+  switch at frame 66: bee 48 went from ID 65 to ID 87
+  switch at frame 78: bee 73 went from ID 51 to ID 94
+  switch at frame 84: bee 116 went from ID 94 to ID 75
+  switch at frame 87: bee 55 went from ID 90 to ID 72
+  switch at frame 90: bee 73 went from ID 94 to ID 51
+  switch at frame 105: bee 37 went from ID 85 to ID 103
+  switch at frame 105: bee 24 went from ID 71 to ID 102
+  switch at frame 147: bee 48 went from ID 87 to ID 104
+  switch at frame 171: bee 104 went from ID 75 to ID 109
+  switch at frame 177: bee 234 went from ID 52 to ID 72
+  switch at frame 219: bee 74 went from ID 51 to ID 114
+  switch at frame 240: bee 260 went from ID 25 to ID 117
+  switch at frame 249: bee 16 went from ID 56 to ID 118
+  switch at frame 282: bee 73 went from ID 51 to ID 114
+  switch at frame 285: bee 48 went from ID 104 to ID 120
+  switch at frame 294: bee 57 went from ID 73 to ID 124
+  switch at frame 297: bee 27 went from ID 11 to ID 125
+  switch at frame 306: bee 137 went from ID 26 to ID 121
+  switch at frame 312: bee 48 went from ID 120 to ID 129
+  switch at frame 315: bee 37 went from ID 103 to ID 132
+  switch at frame 342: bee 39 went from ID 55 to ID 33
+  switch at frame 342: bee 29 went from ID 91 to ID 135
+  switch at frame 381: bee 137 went from ID 121 to ID 134
+  switch at frame 387: bee 137 went from ID 134 to ID 121
+  switch at frame 426: bee 280 went from ID 131 to ID 95
+  switch at frame 429: bee 304 went from ID 136 to ID 141
+  switch at frame 429: bee 325 went from ID 138 to ID 80
+  switch at frame 432: bee 280 went from ID 95 to ID 131
+  switch at frame 444: bee 55 went from ID 72 to ID 52
+  switch at frame 471: bee 280 went from ID 131 to ID 95
+  switch at frame 480: bee 73 went from ID 114 to ID 149
+  switch at frame 486: bee 29 went from ID 135 to ID 150
+  switch at frame 489: bee 74 went from ID 114 to ID 149
+  switch at frame 495: bee 329 went from ID 133 to ID 151
+  switch at frame 519: bee 39 went from ID 33 to ID 156
+  switch at frame 525: bee 137 went from ID 121 to ID 155
+  switch at frame 528: bee 137 went from ID 155 to ID 121
+  switch at frame 573: bee 30 went from ID 77 to ID 95
+  switch at frame 603: bee 343 went from ID 148 to ID 161
+  switch at frame 618: bee 350 went from ID 158 to ID 163
+  switch at frame 633: bee 342 went from ID 91 to ID 52
+  switch at frame 639: bee 29 went from ID 150 to ID 168
+  switch at frame 639: bee 30 went from ID 95 to ID 167
+  switch at frame 642: bee 47 went from ID 61 to ID 92
+  switch at frame 642: bee 124 went from ID 99 to ID 169
+  switch at frame 654: bee 65 went from ID 92 to ID 173
+  switch at frame 660: bee 63 went from ID 2 to ID 174
+  switch at frame 663: bee 47 went from ID 92 to ID 175
+  switch at frame 663: bee 63 went from ID 174 to ID 2
+  switch at frame 669: bee 63 went from ID 2 to ID 174
+  switch at frame 672: bee 304 went from ID 141 to ID 150
+  switch at frame 672: bee 63 went from ID 174 to ID 2
+  switch at frame 696: bee 304 went from ID 150 to ID 177
+  switch at frame 714: bee 27 went from ID 125 to ID 170
+  switch at frame 732: bee 304 went from ID 177 to ID 180
+  switch at frame 741: bee 366 went from ID 164 to ID 163
+  switch at frame 747: bee 366 went from ID 163 to ID 164
+  switch at frame 759: bee 353 went from ID 99 to ID 177
+  switch at frame 762: bee 353 went from ID 177 to ID 99
+  switch at frame 771: bee 351 went from ID 156 to ID 182
+  switch at frame 777: bee 27 went from ID 170 to ID 183
+  switch at frame 777: bee 47 went from ID 175 to ID 184
+  switch at frame 786: bee 341 went from ID 52 to ID 186
+  switch at frame 795: bee 62 went from ID 50 to ID 187
+  switch at frame 801: bee 67 went from ID 66 to ID 169
+  switch at frame 807: bee 146 went from ID 27 to ID 124
+  switch at frame 807: bee 341 went from ID 186 to ID 190
+  switch at frame 813: bee 67 went from ID 169 to ID 66
+  switch at frame 816: bee 146 went from ID 124 to ID 27
+  switch at frame 828: bee 124 went from ID 169 to ID 40
+  switch at frame 828: bee 331 went from ID 42 to ID 193
+  switch at frame 831: bee 348 went from ID 150 to ID 194
+  switch at frame 831: bee 341 went from ID 190 to ID 159
+  switch at frame 834: bee 124 went from ID 40 to ID 169
+  switch at frame 852: bee 381 went from ID 170 to ID 197
+  switch at frame 879: bee 383 went from ID 95 to ID 201
+  switch at frame 879: bee 361 went from ID 156 to ID 203
+  switch at frame 885: bee 72 went from ID 79 to ID 109
+  miss at frame 0: 30 bees not found (bee numbers: [0, 11, 18, 19, 20, 21, 23, 24, 25, 28, 29, 30, 37, 38, 48, 50, 53, 55, 57, 65, 66, 67, 69, 72, 74, 77, 82, 84, 86, 87])
+  miss at frame 108: 101 bees not found (bee numbers: [144, 143, 131, 86, 104, 140, 74, 53, 48, 146, 98, 108, 142, 116, 133, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 40, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233])
+  miss at frame 279: 25 bees not found (bee numbers: [279, 29, 280, 277, 57, 278, 133, 264, 263, 18, 108, 21, 258, 27, 276, 123, 259, 37, 73, 82, 234, 131, 255, 260, 275])
+  miss at frame 282: 27 bees not found (bee numbers: [279, 29, 280, 277, 57, 278, 133, 264, 6, 263, 18, 108, 21, 258, 27, 276, 123, 259, 62, 37, 74, 82, 234, 131, 255, 48, 275])
+  miss at frame 285: 25 bees not found (bee numbers: [279, 29, 280, 281, 57, 278, 133, 264, 263, 18, 108, 21, 258, 27, 276, 123, 259, 55, 62, 37, 73, 234, 131, 255, 275])
+  miss at frame 288: 25 bees not found (bee numbers: [275, 260, 255, 131, 234, 73, 37, 62, 259, 123, 276, 27, 258, 21, 108, 18, 263, 264, 133, 278, 57, 281, 280, 29, 279])
+  miss at frame 291: 24 bees not found (bee numbers: [275, 260, 282, 131, 234, 73, 69, 37, 259, 123, 276, 27, 258, 21, 108, 18, 263, 264, 133, 283, 57, 284, 280, 29])
+  miss at frame 294: 25 bees not found (bee numbers: [285, 260, 282, 131, 234, 74, 37, 55, 259, 123, 276, 27, 258, 21, 108, 18, 11, 263, 264, 133, 286, 284, 280, 29, 279])
+  miss at frame 297: 24 bees not found (bee numbers: [279, 29, 280, 287, 288, 133, 264, 263, 18, 108, 21, 258, 276, 123, 259, 55, 37, 74, 234, 131, 282, 260, 48, 285])
