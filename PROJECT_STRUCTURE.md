@@ -97,7 +97,7 @@ Bee-Tracking-Project/
 │   │   ├── detector.py           # implements the same Detector interface
 │   │   ├── colab_train.ipynb
 │   │   ├── colab_evaluate.ipynb
-│   │   └── results/{train,val}/{original,filtered}/   # train: logs + curves, val: metrics + figures
+│   │   └── results/{train_result,val_results}/{original,filtered}/   # train: logs + curves, val: metrics + figures
 │   │
 │   └── comparison/               # 👥 All
 │       ├── compare_detectors.py  # reads */results/*/metrics_val.json → tables + plots [req 2.2]

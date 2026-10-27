@@ -1,0 +1,3 @@
+model,map50_95,map50,map75,precision,recall,f1,conf_threshold,tp,fp,fn,inference_ms,split,variant
+No filter,0.5817,0.892,0.6681,0.8838,0.8509,0.867,0.637,1666,219,292,13196.6,val,original
+CLAHE,0.5773,0.8865,0.6506,0.9113,0.8238,0.8653,0.8458,1613,157,345,13158.8,val,filtered

@@ -1,0 +1,3 @@
+model,map50_95,map50,map75,precision,recall,f1,conf_threshold,tp,fp,fn,inference_ms,device,evaluator,epochs,best_epoch,train_time_min,source
+Faster R-CNN R50-FPN v2,0.5817,0.892,0.6681,0.8838,0.8509,0.867,0.637,1666,219,292,13196.6,CPU,shared (eval_detection.py),30,28,57.9,detection/faster_rcnn/results/val_results/original/metrics_val.json
+YOLOv8n,0.6171,0.9,,0.8729,0.8309,0.8514,,,,,13.2,Tesla T4,Ultralytics val(),100,100,22.2,detection/yolo_model/results/original/yolov8n_bee/final_metrics.csv

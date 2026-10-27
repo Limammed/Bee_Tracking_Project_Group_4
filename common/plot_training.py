@@ -5,11 +5,11 @@ Reads a run folder (or its log file directly):
     YOLOv8        results.csv     Ultralytics columns, converted to the names above
 
 One run -> a 2x2 figure (loss, mAP, gap val-train loss, learning rate) + a summary table:
-    python -m common.plot_training detection/faster_rcnn/results/train/original
+    python -m common.plot_training detection/faster_rcnn/results/train_result/original
 
 Several runs -> the same files for each run + comparison (the FIRST run is the reference):
-    python -m common.plot_training detection/faster_rcnn/results/train/original \\
-        detection/faster_rcnn/results/train/filtered --labels "FRCNN original" "FRCNN CLAHE" \\
+    python -m common.plot_training detection/faster_rcnn/results/train_result/original \\
+        detection/faster_rcnn/results/train_result/filtered --labels "FRCNN original" "FRCNN CLAHE" \\
         --name frcnn_filter_comparison --title "Faster R-CNN: CLAHE filter vs no filter"
 
 Outputs:

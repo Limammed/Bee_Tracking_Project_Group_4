@@ -47,10 +47,10 @@ then `detection.comparison.compare_detectors` on the two `metrics_val.json`.
 ## Results
 ```
 results/
-├── train/{original,filtered}/   train_log.csv, config.yaml, run_info.json, training_curves.png, summary.md
-└── val/
+├── train_result/{original,filtered}/  train_log.csv, config.yaml, run_info.json, training_curves.png, summary.md
+└── val_results/
     ├── {original,filtered}/      metrics_val.json, predict_info.json, pr_curve.png, f1_curve.png,
     │                             confusion_matrix.png, examples/  (no predictions.json: stays on Drive)
     └── frcnn_filter_val.{md,csv,png}   no filter vs CLAHE on val
 ```
-Curves of the training runs: `python -m common.plot_training detection/faster_rcnn/results/train/original detection/faster_rcnn/results/train/filtered`.
+Curves of the training runs: `python -m common.plot_training detection/faster_rcnn/results/train_result/original detection/faster_rcnn/results/train_result/filtered`.
