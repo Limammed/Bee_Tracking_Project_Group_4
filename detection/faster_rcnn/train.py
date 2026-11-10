@@ -219,7 +219,8 @@ def main() -> None:
         scaler.load_state_dict(ckpt["scaler"])
         start_epoch = ckpt["epoch"] + 1
         best_map, best_epoch, train_time = ckpt["best_map50_95"], ckpt["best_epoch"], ckpt["train_time_s"]
-        torch.set_rng_state(ckpt["rng"]["torch"])
+        # map_location=cuda also moved the RNG state to the GPU; set_rng_state needs it on the CPU
+        torch.set_rng_state(ckpt["rng"]["torch"].cpu())
         # keep only the log rows of finished epochs (a crash may have happened mid-epoch)
         rows = [r for r in csv.DictReader(log_path.open()) if int(r["epoch"]) <= ckpt["epoch"]]
         with log_path.open("w", newline="") as f:
