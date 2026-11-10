@@ -23,6 +23,12 @@ COCO pretraining makes fine-tuning on 689 training images possible.
 
 All values are in `configs/train_original.yaml` and `configs/train_filtered.yaml`, which differ only by `variant`.
 
+**Extension to 80 epochs (original images only).** The finished 30-epoch `original` run is continued to
+80 epochs with a second learning-rate cycle: epochs 31–65 at lr 0.001, epochs 66–80 at lr 0.0001
+(`configs/train_original_80ep.yaml`, `scheduler.restart`). Epochs 1–30 are those of the 30-epoch run.
+It runs on a copy of that run (`original_80ep`), so the 30-epoch run, used for the CLAHE vs no-filter
+comparison (both at 30 epochs), is unchanged.
+
 ## How to run
 Local checks (CPU):
 ```bash
@@ -36,6 +42,11 @@ Training on Colab: open `colab_train.ipynb` (File → Open notebook → GitHub),
 `VARIANT`, run the cells. Outputs: `MyDrive/BeeTracking/runs/faster_rcnn/<variant>/`
 (`best.pt`, `last.pt`, `train_log.csv`, `config.yaml`, `run_info.json`). Resume after a
 disconnect with `--resume`.
+80-epoch extension: section 7 of `colab_train.ipynb` copies `original/` to `original_80ep/` and runs
+```bash
+python -m detection.faster_rcnn.train --config detection/faster_rcnn/configs/train_original_80ep.yaml \
+       --name original_80ep --resume                                      # epochs 31-80 (writes config_resume.yaml)
+```
 
 Validation on Colab: open `colab_evaluate.ipynb`, run the cells. For each model it runs
 ```bash
@@ -43,6 +54,7 @@ python -m detection.faster_rcnn.predict --weights <run>/best.pt --split val    #
 python -m common.eval_detection --pred <run>/val/predictions.json               # -> metrics_val.json + figures
 ```
 then `detection.comparison.compare_detectors` on the two `metrics_val.json`.
+Section 8 evaluates the 80-epoch run the same way and compares it with the 30-epoch run (`frcnn_epochs_val`).
 
 ## Results
 ```

@@ -13,6 +13,7 @@ Each epoch:
 
 Outputs in RUNS_DIR/faster_rcnn/<name>/ (name = variant by default; on Colab RUNS_DIR is on Drive):
     config.yaml       the exact configuration used
+    config_resume.yaml  (after --resume) the configuration used from the resumed epoch on
     train_log.csv     metrics per epoch (same columns as the YOLO run -> comparable curves)
     last.pt / best.pt checkpoints (load with model.load_model)
     run_info.json     GPU, peak GPU memory, library versions, best epoch, training time
@@ -63,12 +64,20 @@ def load_config(path: Path, args: argparse.Namespace) -> dict:
 
 
 def lr_schedule(config: dict, iters_per_epoch: int):
-    """Per-iteration factor applied to the base lr: linear warmup, then x gamma at each lr step."""
+    """Per-iteration factor applied to the base lr: linear warmup, then x gamma at each lr step.
+
+    Optional `scheduler.restart` (second cycle, used to continue a finished run): once
+    `after_epoch` epochs are done, the factor becomes `factor`, then x gamma at each of its own
+    `lr_steps`. Without it the schedule is unchanged.
+    """
     warmup = config["scheduler"]["warmup_iters"]
     steps, gamma = config["scheduler"]["lr_steps"], config["scheduler"]["gamma"]
+    restart = config["scheduler"].get("restart")
 
     def factor(iteration: int) -> float:
-        epoch = iteration // iters_per_epoch
+        epoch = iteration // iters_per_epoch  # number of finished epochs
+        if restart and epoch >= restart["after_epoch"]:
+            return restart["factor"] * gamma ** sum(epoch >= s for s in restart["lr_steps"])
         decay = gamma ** sum(epoch >= s for s in steps)
         if iteration < warmup:
             alpha = iteration / warmup
@@ -193,7 +202,8 @@ def main() -> None:
     model = build_model(**model_args).to(device)
     params = [p for p in model.parameters() if p.requires_grad]
     optimizer = torch.optim.SGD(params, **config["optimizer"])
-    scheduler = torch.optim.lr_scheduler.LambdaLR(optimizer, lr_schedule(config, len(train_loader)))
+    lr_factor = lr_schedule(config, len(train_loader))
+    scheduler = torch.optim.lr_scheduler.LambdaLR(optimizer, lr_factor)
     scaler = torch.amp.GradScaler(device.type, enabled=amp)
 
     start_epoch, best_map, best_epoch, train_time = 1, -1.0, 0, 0.0
@@ -202,6 +212,10 @@ def main() -> None:
         model.load_state_dict(ckpt["model"])
         optimizer.load_state_dict(ckpt["optimizer"])
         scheduler.load_state_dict(ckpt["scheduler"])
+        # the saved lr comes from the schedule of the previous session: recompute it with this config
+        # (identical unless the schedule changed, e.g. a `restart` added to continue a finished run)
+        for group, base_lr in zip(optimizer.param_groups, scheduler.base_lrs):
+            group["lr"] = base_lr * lr_factor(scheduler.last_epoch)
         scaler.load_state_dict(ckpt["scaler"])
         start_epoch = ckpt["epoch"] + 1
         best_map, best_epoch, train_time = ckpt["best_map50_95"], ckpt["best_epoch"], ckpt["train_time_s"]
@@ -212,6 +226,10 @@ def main() -> None:
             writer = csv.DictWriter(f, fieldnames=LOG_COLUMNS)
             writer.writeheader()
             writer.writerows(rows)
+        # config.yaml keeps the configuration of the first session; this one is used from start_epoch
+        (out_dir / "config_resume.yaml").write_text(
+            f"# used from epoch {start_epoch} (resumed from last.pt of epoch {ckpt['epoch']})\n"
+            + yaml.safe_dump(config, sort_keys=False))
         print(f"Resuming from epoch {start_epoch} (best mAP50-95 {best_map:.4f} at epoch {best_epoch})")
     else:
         (out_dir / "config.yaml").write_text(yaml.safe_dump(config, sort_keys=False))
@@ -221,12 +239,18 @@ def main() -> None:
     gpu = torch.cuda.get_device_name(device) if device.type == "cuda" else platform.processor() or "cpu"
     total_params, trainable = count_parameters(model)
     rule = "=" * len(TABLE_HEADER)
+    sched = config["scheduler"]
+    lr_plan = f"/10 after epochs {', '.join(map(str, sched['lr_steps']))}"
+    if sched.get("restart"):
+        r = sched["restart"]
+        lr_plan += (f"; restart at x{r['factor']:g} after epoch {r['after_epoch']}, "
+                    f"/10 after epochs {', '.join(map(str, r['lr_steps']))}")
     print(f"{rule}\n Faster R-CNN ResNet-50 FPN v2 | variant: {config['variant']}\n"
           f" data   {len(train_ds)} train / {len(val_ds)} val images | batch {config['batch_size']} | "
           f"{len(train_loader)} iterations per epoch\n"
           f" model  {trainable / 1e6:.1f}M trainable parameters | device {gpu} | AMP {amp}\n"
           f" run    epochs {start_epoch}-{config['epochs']} | lr {config['optimizer']['lr']} "
-          f"(/10 after epochs {', '.join(map(str, config['scheduler']['lr_steps']))})\n"
+          f"({lr_plan})\n"
           f" output {out_dir}\n{rule}\n{TABLE_HEADER}\n{'-' * len(TABLE_HEADER)}", flush=True)
 
     for epoch in range(start_epoch, config["epochs"] + 1):
