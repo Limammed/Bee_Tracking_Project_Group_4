@@ -1,0 +1,20 @@
+{
+  "tracker": "bytetrack",
+  "config": "bytetrack.yaml",
+  "settings": {
+    "tracker_type": "bytetrack",
+    "track_high_thresh": 0.25,
+    "track_low_thresh": 0.1,
+    "new_track_thresh": 0.25,
+    "track_buffer": 30,
+    "match_thresh": 0.8,
+    "fuse_score": true
+  },
+  "frames": 930,
+  "tracked_boxes": 75956,
+  "tracks_per_frame_mean": 81.67,
+  "unique_ids": 337,
+  "tracker_s_per_frame": 0.00334,
+  "tracker_fps": 299.4,
+  "timing": "tracker.update() only, detections from the cache (detector time not included)"
+}

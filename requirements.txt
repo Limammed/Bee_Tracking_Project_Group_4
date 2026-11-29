@@ -1,14 +1,29 @@
-# Pin every version (==). Add libraries through a Pull Request and check
-# on Colab that everything installs together (torch version!).
-Pillow==10.2.0
-# numpy==
-# opencv-python==
-# torch==            # use the Colab version
-# ultralytics==      # Member 1
-# torchvision==      # Member 2 (Faster R-CNN) - use the Colab version
-torchmetrics==1.9.0  # Member 2: mAP during training
-pycocotools==2.0.11  # Member 2: torchmetrics mAP backend
-PyYAML==6.0.3        # configs
-matplotlib==3.11.2   # training curves (common/plot_training.py)
-# boxmot==           # Member 3
-# trackeval          # Member 3 (install from GitHub)
+# Python 3.12 (local, tested) / 3.13 (Google Colab). Every version is pinned (==): these are the
+# versions the experiments were run with.
+#
+# Local install without an NVIDIA GPU (CPU build of torch, avoids ~3 GB of CUDA libraries):
+#   python3 -m venv .venv && source .venv/bin/activate
+#   pip install --extra-index-url https://download.pytorch.org/whl/cpu -r requirements.txt
+# On Colab: pip install -r requirements.txt (torch 2.14.1 = the Colab version, with CUDA).
+
+# --- core (all stages)
+torch==2.14.1             # Faster R-CNN training (Colab GPU); YOLO / tracking on the laptop CPU (+cpu build)
+torchvision==0.29.1       # Faster R-CNN ResNet-50 FPN v2, matches torch 2.14.1
+numpy==2.5.5
+opencv-python==4.11.0.86  # image / video I/O, CLAHE, masks
+Pillow==13.0.0
+PyYAML==6.0.4             # configs
+matplotlib==3.11.2        # training curves, comparison figures
+pandas==2.3.3             # YOLO notebooks (results.csv)
+
+# --- detection
+ultralytics==8.4.182      # YOLOv8n (version stored in weights/best.pt) + the three trackers
+torchmetrics==1.9.0       # Faster R-CNN: validation mAP during training
+pycocotools==2.0.11       # torchmetrics mAP backend
+
+# --- tracking
+lap==0.5.14               # linear assignment, required by the Ultralytics trackers
+scipy==1.18.1             # Hungarian matching (ground-truth pseudo-IDs, evaluation)
+trackeval==1.3.0          # HOTA, DetA, AssA, IDF1, MOTA, IDSW (official implementation)
+motmetrics==1.4.0         # IDF1 / MOTA of the first ByteTrack / BoT-SORT scripts (Botsort_Bytetrack_trackers/)
+imageio-ffmpeg==0.8.1     # bundled ffmpeg: H.264 output videos (play in PowerPoint / browsers)

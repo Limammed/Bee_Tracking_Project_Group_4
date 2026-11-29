@@ -1,0 +1,8 @@
+{
+  "frame_step": 3,
+  "frame_offset": 10,
+  "rule": "label k (Roboflow 'mp4-<k>') = 0-based video frame 3*k + 10",
+  "video": "data/processed/Video/cropped_video.mp4",
+  "labels_with_this_offset": 305,
+  "labels": 305
+}

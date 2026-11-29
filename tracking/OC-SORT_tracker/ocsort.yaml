@@ -1,0 +1,20 @@
+# OC-SORT settings for Ultralytics 8.4.182 (ultralytics.trackers.OCSORT), the same framework as the
+# ByteTrack / BoT-SORT baselines (Ultralytics bytetrack.yaml / botsort.yaml, used unchanged).
+# Values = the Ultralytics OC-SORT defaults (ultralytics/cfg/trackers/ocsort.yaml), NOT tuned: the 305
+# labelled frames are the only tracking evaluation data, so tuning on them = tuning on the test set.
+# Paper: Cao et al., "Observation-Centric SORT", CVPR 2023 (https://arxiv.org/abs/2203.14360)
+
+tracker_type: ocsort
+# Detection thresholds: identical to bytetrack.yaml / botsort.yaml, so the three trackers use the same
+# detections (YOLO runs with conf 0.25: every detection is >= 0.25).
+track_high_thresh: 0.25  # detections >= this go to the first association
+track_low_thresh: 0.1    # second, low-score association (only if use_byte: true)
+new_track_thresh: 0.25   # an unmatched detection >= this starts a new track
+track_buffer: 30         # a lost track is kept 30 frames = 1 s (video at 30 fps), as ByteTrack / BoT-SORT
+match_thresh: 0.8        # association cost gate (1 - IoU based), as ByteTrack / BoT-SORT
+fuse_score: true         # fuse detection score with IoU in the cost
+
+# OC-SORT specific
+delta_t: 3               # frames used to estimate the motion direction (observation-centric momentum)
+inertia: 0.2             # weight of the motion-direction consistency in the cost (paper / Ultralytics default)
+use_byte: false          # pure OC-SORT, no ByteTrack-style second pass

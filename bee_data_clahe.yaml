@@ -1,7 +1,0 @@
-path: G:/ECAM LASALLE/Semester 8/Mines ALes/Mines Lessons/Vision/Project/Bee_Tracking_Project_Group_4/detection/yolo_model/data/splits_clahe
-train: train/images
-val: val/images
-test: test/images
-nc: 1
-names:
-- bee

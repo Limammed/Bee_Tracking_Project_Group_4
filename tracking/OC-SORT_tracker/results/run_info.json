@@ -1,0 +1,23 @@
+{
+  "tracker": "ocsort",
+  "config": "/home/limam/IMT_MINES_ALES/VISION/PROJECT/Bee-Tracking-Project/tracking/OC-SORT_tracker/ocsort.yaml",
+  "settings": {
+    "tracker_type": "ocsort",
+    "track_high_thresh": 0.25,
+    "track_low_thresh": 0.1,
+    "new_track_thresh": 0.25,
+    "track_buffer": 30,
+    "match_thresh": 0.8,
+    "fuse_score": true,
+    "delta_t": 3,
+    "inertia": 0.2,
+    "use_byte": false
+  },
+  "frames": 930,
+  "tracked_boxes": 76064,
+  "tracks_per_frame_mean": 81.79,
+  "unique_ids": 325,
+  "tracker_s_per_frame": 0.00747,
+  "tracker_fps": 133.8,
+  "timing": "tracker.update() only, detections from the cache (detector time not included)"
+}

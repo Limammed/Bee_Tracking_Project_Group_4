@@ -39,7 +39,7 @@ python -m detection.faster_rcnn.train --config detection/faster_rcnn/configs/tra
        --epochs 1 --limit 8 --name smoke_test                             # training smoke test
 ```
 Training on Colab: open `colab_train.ipynb` (File → Open notebook → GitHub), set `BRANCH` and
-`VARIANT`, run the cells. Outputs: `MyDrive/BeeTracking/runs/faster_rcnn/<variant>/`
+`VARIANT`, run the cells. Outputs: `MyDrive/BeeTrackingProject/runs/faster_rcnn/<variant>/`
 (`best.pt`, `last.pt`, `train_log.csv`, `config.yaml`, `run_info.json`). Resume after a
 disconnect with `--resume`.
 80-epoch extension: section 7 of `colab_train.ipynb` copies `original/` to `original_80ep/` and runs
@@ -59,10 +59,23 @@ Section 8 evaluates the 80-epoch run the same way and compares it with the 30-ep
 ## Results
 ```
 results/
-├── train_result/{original,filtered}/  train_log.csv, config.yaml, run_info.json, training_curves.png, summary.md
-└── val_results/
-    ├── {original,filtered}/      metrics_val.json, predict_info.json, pr_curve.png, f1_curve.png,
-    │                             confusion_matrix.png, examples/  (no predictions.json: stays on Drive)
-    └── frcnn_filter_val.{md,csv,png}   no filter vs CLAHE on val
+├── train_result/
+│   ├── original/
+│   │   ├── 30ep/                            30-epoch run: train_log.csv, config.yaml, run_info.json,
+│   │   │                                    training_curves.png, summary.md
+│   │   └── 80ep_full/                       80-epoch run (epochs 1-30 = the 30-epoch run): same files
+│   │                                        + config_resume.yaml (no .pt in git)
+│   └── filtered/                            30-epoch CLAHE run
+├── val_results/                             30-epoch models
+│   ├── {original,filtered}/      metrics_val.json, predict_info.json, pr_curve.png, f1_curve.png,
+│   │                             confusion_matrix.png, examples/  (no predictions.json: stays on Drive)
+│   └── frcnn_filter_val.{md,csv,png}   no filter vs CLAHE on val (both 30 epochs)
+└── val_80ep/                                80-epoch model
+    ├── original_80ep/            same files as val_results/original/
+    └── frcnn_epochs_val.{md,csv,png}   30 vs 80 epochs on val
 ```
-Curves of the training runs: `python -m common.plot_training detection/faster_rcnn/results/train_result/original detection/faster_rcnn/results/train_result/filtered`.
+The 80-epoch model is the Faster R-CNN used in the comparison with YOLOv8n
+(`detection/comparison/results/`). Val mAP50-95: 0.582 (30 epochs) → 0.583 (80 epochs, best epoch 39).
+
+Curves of the training runs: `python -m common.plot_training detection/faster_rcnn/results/train_result/original/30ep detection/faster_rcnn/results/train_result/filtered`
+(80 epochs: `.../train_result/original/80ep_full`).

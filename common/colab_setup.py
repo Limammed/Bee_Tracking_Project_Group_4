@@ -10,9 +10,9 @@ Run it at the start of every Colab session, AFTER mounting Drive in the notebook
 Training reads thousands of small images; reading them from Drive is very slow,
 so they are copied once to /content/data (fast local disk, erased at the end of the session).
 
-    MyDrive/BeeTracking/data/bee_original.zip  ──►  /content/data/original/
-    MyDrive/BeeTracking/data/bee_filtered.zip  ──►  /content/data/filtered/
-    MyDrive/BeeTracking/data/continuous_frames.zip ──► /content/data/continuous/
+    MyDrive/BeeTrackingProject/data/bee_original.zip  ──►  /content/data/original/
+    MyDrive/BeeTrackingProject/data/bee_filtered.zip  ──►  /content/data/filtered/
+    MyDrive/BeeTrackingProject/data/continuous_frames.zip ──► /content/data/continuous/
 """
 import argparse
 import json

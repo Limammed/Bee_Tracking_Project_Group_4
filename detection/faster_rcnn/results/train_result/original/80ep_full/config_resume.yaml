@@ -1,0 +1,41 @@
+# used from epoch 31 (resumed from last.pt of epoch 30)
+variant: original
+seed: 0
+epochs: 80
+batch_size: 4
+num_workers: 2
+amp: true
+optimizer:
+  lr: 0.01
+  momentum: 0.9
+  weight_decay: 0.0001
+scheduler:
+  warmup_iters: 300
+  lr_steps:
+  - 20
+  - 26
+  gamma: 0.1
+  restart:
+    after_epoch: 30
+    factor: 0.1
+    lr_steps:
+    - 65
+model:
+  pretrained: true
+  box_detections_per_img: 300
+  min_size: 800
+  max_size: 1333
+  box_score_thresh: 0.05
+  anchor_sizes:
+  - 32
+  - 64
+  - 128
+  - 256
+  - 512
+eval_score_thresh: 0.001
+augment:
+  hflip: 0.5
+  vflip: 0.5
+  brightness: 0.2
+  contrast: 0.2
+  jitter_p: 0.5

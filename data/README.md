@@ -1,7 +1,7 @@
 # Data
 
 Only `splits/` is committed. Everything else is on the shared Google Drive
-(`MyDrive/BeeTracking/data/`) and ignored by git.
+(`MyDrive/BeeTrackingProject/data/`) and ignored by git.
 
 ```
 data/
@@ -29,5 +29,5 @@ filtered) use exactly these lists. To verify your local copy of the data matches
 
 ## Getting the data
 
-1. Download the zips from `MyDrive/BeeTracking/data/` (see PROJECT_STRUCTURE.md).
+1. Download the zips from `MyDrive/BeeTrackingProject/data/` (see PROJECT_STRUCTURE.md).
 2. Unzip into `data/raw/`.

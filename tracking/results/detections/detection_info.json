@@ -1,0 +1,16 @@
+{
+  "model": "weights/best.pt",
+  "video": "data/processed/Video/cropped_video.mp4",
+  "imgsz": 1920,
+  "conf": 0.25,
+  "frames": 930,
+  "detections": 78339,
+  "detections_per_frame_mean": 84.24,
+  "s_per_frame_mean": 0.2947,
+  "detector_fps": 3.39,
+  "timing": "model.predict per frame: pre-process + inference + NMS, frame already decoded, 2 warm-up calls",
+  "device": "Intel(R) Core(TM) Ultra 7 155H",
+  "torch_threads": 8,
+  "torch": "2.14.1+cpu",
+  "ultralytics": "8.4.182"
+}

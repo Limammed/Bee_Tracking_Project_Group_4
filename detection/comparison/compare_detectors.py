@@ -10,11 +10,11 @@ Inputs, one per model (the FIRST one is the reference for the Δ columns):
 Only use val metrics here: the test set is for the selected model only.
 
     python -m detection.comparison.compare_detectors \\
-        detection/faster_rcnn/results/val_results/original/metrics_val.json \\
+        detection/faster_rcnn/results/val_80ep/original_80ep/metrics_val.json \\
         detection/yolo_model/results/original/yolov8n_bee/final_metrics.csv \\
         --labels "Faster R-CNN R50-FPN v2" "YOLOv8n" \\
         --speed - "13.2@Tesla T4" \\
-        --train-logs detection/faster_rcnn/results/train_result/original/train_log.csv \\
+        --train-logs detection/faster_rcnn/results/train_result/original/80ep_full/train_log.csv \\
                      detection/yolo_model/results/original/yolov8n_bee/results.csv \\
         --name detectors_original_val --title "Faster R-CNN vs YOLOv8n on val (original images)"
 

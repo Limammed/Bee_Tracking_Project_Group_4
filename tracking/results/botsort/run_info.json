@@ -1,0 +1,25 @@
+{
+  "tracker": "botsort",
+  "config": "botsort.yaml",
+  "settings": {
+    "tracker_type": "botsort",
+    "track_high_thresh": 0.25,
+    "track_low_thresh": 0.1,
+    "new_track_thresh": 0.25,
+    "track_buffer": 30,
+    "match_thresh": 0.8,
+    "fuse_score": true,
+    "gmc_method": "sparseOptFlow",
+    "proximity_thresh": 0.5,
+    "appearance_thresh": 0.8,
+    "with_reid": false,
+    "model": "auto"
+  },
+  "frames": 930,
+  "tracked_boxes": 76095,
+  "tracks_per_frame_mean": 81.82,
+  "unique_ids": 324,
+  "tracker_s_per_frame": 0.01797,
+  "tracker_fps": 55.7,
+  "timing": "tracker.update() only, detections from the cache (detector time not included)"
+}

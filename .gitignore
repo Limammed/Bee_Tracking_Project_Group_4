@@ -1,41 +1,37 @@
-# data & large files (shared through Google Drive, see data/README.md)
+# --- data, weights and videos: too large for git, shared through Google Drive (see README.md §2.2)
 data/raw/
 data/processed/
+data/splits/train/
+data/splits/val/
+data/splits/test/
+detection/yolo_model/data/*
+!detection/yolo_model/data/.gitkeep
 runs/
 weights/*
 !weights/README.md
 *.pt
 *.pth
 *.onnx
-*.mp4
-*.avi
 *.zip
-tracking/results/videos/
-data/splits_clahe/
-detection/yolo_model/data/
-data/splits/test/
-data/splits/train/
-data/splits/val/
-
-tracking_results/
-tracking_results_1/
-tracking_eval/
-cropped_video/
-__pycache__/
 *.mp4
 *.avi
 
-# python
+# generated YOLO dataset files (absolute paths of the machine that wrote them)
+/bee_data.yaml
+/bee_data_clahe.yaml
+detection/yolo_model/notebooks/bee_data.yaml
+
+# --- python
 __pycache__/
 *.pyc
 .venv/
 venv/
 .ipynb_checkpoints/
 
-# os / editors
+# --- os / editors
 .DS_Store
 .vscode/
 .idea/
 
-# personal notes (not shared)
+# --- personal notes (not shared)
 detection/faster_rcnn/FASTER_RCNN_PLAN.md

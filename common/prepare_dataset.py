@@ -225,7 +225,7 @@ def make_zip(part: str) -> None:
     name = {"original": "bee_original", "filtered": "bee_filtered", "continuous": "continuous_frames"}[part]
     archive = shutil.make_archive(str(PROCESSED_DIR / name), "zip", root_dir=PROCESSED_DIR, base_dir=part)
     size_mb = Path(archive).stat().st_size / 1e6
-    print(f"  {Path(archive).name}: {size_mb:.0f} MB -> upload to MyDrive/BeeTracking/data/")
+    print(f"  {Path(archive).name}: {size_mb:.0f} MB -> upload to MyDrive/BeeTrackingProject/data/")
 
 
 # --------------------------------------------------------------------------- main

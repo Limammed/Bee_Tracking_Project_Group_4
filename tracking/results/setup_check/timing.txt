@@ -1,0 +1,4 @@
+YOLOv8n, imgsz 1920, conf 0.25, CPU, 20 frames
+  0.234 s/frame (std 0.068, min 0.193, max 0.443) -> 4.28 FPS
+  bees detected per frame: mean 87.6 (min 83, max 91)
+  estimated detection time for the 930 frames: 3.6 min

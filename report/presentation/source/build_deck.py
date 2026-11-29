@@ -31,7 +31,9 @@ ICONS = A / "icons"            # Font Awesome Free (CC BY 4.0), rendered by make
 REPO = HERE.parents[2]          # report/presentation/source -> repo root
 OUT = HERE.parent               # report/presentation/
 VIDEO = OUT / "bytetrack_tracking_demo.mp4"
-FRCNN_EX = str(REPO / "detection/faster_rcnn/results/val_results/{}/examples/03_bee_263.jpg")
+FRCNN_EX = str(REPO / "detection/faster_rcnn/results/val_results/{}/examples/03_bee_263.jpg")  # 30-epoch runs
+FR80_DIR = REPO / "detection/faster_rcnn/results/val_80ep/original_80ep"   # selected Faster R-CNN: 80 epochs
+FR80_EX = FR80_DIR / "examples/03_bee_263.jpg"
 
 # ---------------------------------------------------------------- palette: navy + amber + grays
 INK = RGBColor(0x1F, 0x29, 0x37)
@@ -358,7 +360,12 @@ DET = {
 }
 yolo_log = [{k.strip(): v for k, v in r.items()} for r in
             csv.DictReader(open(REPO / "detection/yolo_model/results/original/yolov8n_bee/results.csv"))]
-frcnn_log = list(csv.DictReader(open(REPO / "detection/faster_rcnn/results/train_result/original/train_log.csv")))
+# Faster R-CNN, original images, 80 epochs (30 + 50 continued): used in the YOLO vs Faster R-CNN comparison.
+# The CLAHE comparison (slide 5) stays on the two 30-epoch runs (`fr`, same training length for both variants).
+fr80 = json.loads((FR80_DIR / "metrics_val.json").read_text())
+fr80_ms = json.loads((FR80_DIR / "predict_info.json").read_text())["inference_ms"]
+frcnn_log = list(csv.DictReader(open(REPO / "detection/faster_rcnn/results/train_result/original/80ep_full/train_log.csv")))
+assert len(frcnn_log) == 80 and fr80["checkpoint_epoch"] == int(max(frcnn_log, key=lambda r: float(r["val_map50_95"]))["epoch"])
 
 TRACK = {}
 for line in (REPO / "tracking/yolo/tracking_eval/summary.txt").read_text().splitlines():
@@ -501,7 +508,7 @@ frcnn_min = sum(float(r["epoch_time_s"]) for r in frcnn_log) / 60
 rows3 = [("YOLOv8n", "one-stage · 3.0 M parameters", A / "filter_none.png", A / "yolo_original_072.jpg",
           [("layer-group", "Backbone", "CSP / C2f"), ("diagram-project", "Neck", "FPN + PAN"),
            ("crosshairs", "Head", "anchor-free"), ("filter", "NMS", "keep best boxes")]),
-         ("Faster R-CNN", "two-stage · 43 M parameters", A / "frcnn_input_263.jpg", FRCNN_EX.format("original"),
+         ("Faster R-CNN", "two-stage · 43 M parameters", A / "frcnn_input_263.jpg", FR80_EX,
           [("layer-group", "Backbone", "ResNet-50 + FPN"), ("vector-square", "RPN", "region proposals"),
            ("crop-simple", "RoI Align", "crop features"), ("tags", "Head", "class + box")])]
 IMG, D3 = 1.1, 0.66
@@ -534,7 +541,8 @@ notes(s, "We picked one detector from each family and show each on a real tile (
          "parameters). Faster R-CNN (torchvision ResNet-50 FPN v2, COCO-pretrained) is two-stage: the Region "
          "Proposal Network proposes candidate regions, RoI Align extracts their features, and the head classifies "
          "them and refines the boxes; it is heavier (43 M parameters). Training on a Colab T4: YOLOv8n 100 epochs, "
-         "Faster R-CNN 30 epochs (times in the table). SSD, RetinaNet, other YOLO versions and DETR were NOT "
+         "Faster R-CNN 80 epochs: a first 30-epoch run, continued for 50 more epochs with a second learning-rate "
+         "cycle (times in the table). SSD, RetinaNet, other YOLO versions and DETR were NOT "
          "implemented or tested.")
 
 # ================================================================ 4 — 4 configurations
@@ -551,7 +559,7 @@ for r, (model, p0, p1) in enumerate(grid):
     for c, p in enumerate((p0, p1)):
         picture(s, p, 1.75 + c * (im + 0.12), y, im, im,
                 name=f"{model.replace(chr(10), ' ')} {'CLAHE' if c else 'original'} prediction")
-text(s, 0.6, 6.15, 6.0, 0.4, "Real validation predictions. Faster R-CNN: green = correct, red = false, blue = missed.",
+text(s, 0.6, 6.15, 6.0, 0.4, "Real validation predictions. Faster R-CNN: green = correct, red = false, blue = missed. Faster R-CNN: both variants 30 epochs.",
      size=9, color=MUTED, name="Image caption")
 cats = ["mAP50-95", "mAP50", "F1"]
 ser = [(k, [m["map"], m["m50"], m["f1"]]) for k, m in DET.items()]
@@ -565,7 +573,9 @@ notes(s, "Same split, same 148 validation tiles for the four runs. The images ar
          "CLAHE: -0.004 mAP50-95 for both detectors, so no gain; (2) at IoU 0.5 both find the bees equally well, but "
          "YOLOv8n's boxes are better aligned (+0.035 mAP50-95); (3) Faster R-CNN has a slightly higher F1. YOLO "
          "metrics come from Ultralytics, Faster R-CNN from our pycocotools-equivalent evaluator: gaps below ~0.01 "
-         "are not meaningful. The y axis starts at 0.5.")
+         "are not meaningful. The y axis starts at 0.5. The two Faster R-CNN variants here are the 30-epoch runs "
+         "(same training for both, so the filter comparison is fair); only the original variant was then trained "
+         "to 80 epochs, which gave only +0.001 mAP50-95 (training curve on the next slide).")
 
 # ================================================================ 5 — decision
 s = new_slide()
@@ -591,20 +601,31 @@ xa.axis_title.text_frame.text = "epoch"
 xa.axis_title.text_frame.paragraphs[0].runs[0].font.size = Pt(10)
 text(s, 0.6, 6.28, 7.0, 0.3, "Each curve uses its own framework's validation metric.", size=9, color=MUTED, name="Chart note")
 
-sx = 8.5
-stat(s, sx, 1.8, 4, f"{DET['YOLOv8n · original']['map']:.3f}",
-     f"val mAP50-95  (Faster R-CNN {DET['Faster R-CNN · original']['map']:.3f})")
-stat(s, sx, 2.95, 4, f"{yo_test['mAP50-95']:.3f}", "test mAP50-95  (final result, next slide)", color=AMBER)
-stat(s, sx, 4.1, 4, "3.0 M", "parameters  (Faster R-CNN 43 M)")
-box(s, sx, 5.4, 3.6, 0.55, "≈ 13 ms / image on a T4 GPU", fill=LIGHT, tcolor=INK, tsize=12, name="Speed")
+# Same runs and values as the previous slide (original images; Faster R-CNN = the 30-epoch run), so the
+# numbers on the two slides are identical. The 80-epoch continuation is only shown by the training curve.
+yo_m, fr_m = DET["YOLOv8n · original"], DET["Faster R-CNN · original"]
+ser = [("YOLOv8n", [yo_m["map"], yo_m["m50"], yo_m["f1"]]),
+       ("Faster R-CNN", [fr_m["map"], fr_m["m50"], fr_m["f1"]])]
+bar_chart(s, 7.85, 1.7, 4.65, 4.5, ["mAP50-95", "mAP50", "F1"], ser, [NAVY, AMBER],
+          title="Validation, original images (148 tiles)", lo=0.5, hi=1.0, fmt="0.0", label_fmt="0.000",
+          name="Original images comparison chart", label_size=9, major=0.1)
+text(s, 7.85, 6.28, 4.65, 0.5,
+     ["Same runs as the previous slide  ·  Faster R-CNN 80 epochs: +0.001",
+      f"3.0 M vs 43 M parameters  ·  ≈ 13 vs ≈ {fr80_ms:.0f} ms / image (T4)"],
+     size=9, color=MUTED, name="Comparison note", space_after=1)
 footer(s, 5)
-notes(s, "Why YOLOv8n without CLAHE. (1) The filter brings no gain for either model (previous slide), so we keep the simpler "
+notes(s, "Right chart: the same runs and values as the previous slide, original images only, on the 148 validation tiles: "
+         f"YOLOv8n {yo_m['map']:.3f} / {yo_m['m50']:.3f} / {yo_m['f1']:.3f}, Faster R-CNN (30-epoch run) "
+         f"{fr_m['map']:.3f} / {fr_m['m50']:.3f} / {fr_m['f1']:.3f} (mAP50-95 / mAP50 / F1). The y axis starts at 0.5. "
+         "Why YOLOv8n without CLAHE. (1) The filter brings no gain for either model (previous slide), so we keep the simpler "
          "pipeline without an extra step on every video frame. (2) Unfiltered, YOLOv8n has the higher mAP50-95 "
-         "(0.617 vs 0.582): the gap is at strict IoU thresholds, i.e. box placement, which matters because the "
+         f"({yo_m['map']:.3f} vs {fr_m['map']:.3f}): the gap is at strict IoU thresholds, i.e. box placement, which matters because the "
          "trackers match boxes by IoU. (3) It is 14x smaller and runs at about 13 ms per image on a T4 "
-         "(Ultralytics log: pre-process + inference + post-process). Faster R-CNN was only timed on CPU, so we do not "
-         "claim a GPU number for it. The chart shows the training curves (YOLOv8n 100 epochs, still improving at the "
-         "end; Faster R-CNN 30 epochs). Trade-off: Faster R-CNN has a slightly higher recall and F1, but that gap "
+         f"(Ultralytics log: pre-process + inference + post-process); Faster R-CNN takes about {fr80_ms:.0f} ms per "
+         "image on the same T4 (model call on a loaded image; same architecture for the 30- and 80-epoch models), about 4x slower. The left chart shows the training curves "
+         "(YOLOv8n 100 epochs, still improving at the end; Faster R-CNN 80 epochs, best at epoch "
+         f"{fr80['checkpoint_epoch']}: continuing the same run from 30 to 80 epochs gave only +0.001 mAP50-95, so it does not "
+         "change the comparison; Faster R-CNN had levelled off at about 0.58). Trade-off: Faster R-CNN has a slightly higher precision, recall and F1, but that gap "
          "(<= 0.02) is within the evaluator difference. The choice was made on validation only; the "
          "test result of the selected model is on the next slide.")
 
